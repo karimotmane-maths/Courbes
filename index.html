@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Représentation graphique : corrigé animé</title>
+<meta name="claude:search" content="Corrigé animé de quatre courbes à tracer à partir de tableaux de variations, pour la 2e Bac Sc Exp. On voit d’abord les branches infinies, puis les tangentes, les asymptotes et enfin la courbe.">
+<style>
+:root{box-sizing:border-box;color-scheme:only light;--bg:#fff;--card:#fff;--ink:#000;--grid:#ddd;--t:#0a8a3a;--a:#1457d9;--c:#d81e1e;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:14px}h1{font-size:1.2rem;margin:4px 0 10px}h2{font-size:1rem}
+nav,.b{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}a,button{font:inherit;padding:7px 12px;border:1px solid var(--grid);border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none}
+.on{background:var(--ink);color:var(--card)}ul{background:var(--card);border-radius:10px;padding:10px 10px 10px 28px}
+.lm,.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:3px 3px}.lm small{font-size:.68em}.fr span+span{border-top:1.5px solid}
+svg{width:100%;background:var(--card);border-radius:10px;display:block}text{fill:var(--ink);font-size:.42px}
+.d{stroke-dasharray:1;animation:d 2.2s linear both}@keyframes d{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.f{animation:f 1.2s both}@keyframes f{from{opacity:0}}
+</style></head><body><main>
+<h1>Représentation graphique · 2ème Bac Sc Exp</h1><nav id="n"></nav>
+<h2>1) Les résultats à lire d’abord</h2><ul id="r"></ul>
+<h2 id="s"></h2><svg id="g"></svg><div class="b" id="b"></div>
+<div id="all"></div></main>
+<script>
+const {log:L,exp:E,sin:S,sqrt:Q,PI:P}=Math;
+// w: fenêtre [x1,x2,y1,y2] ; T: tangentes horizontales ; H: demi-tangente verticale ; A: droites ; M: points ; F: branches [début,fin,f]
+const lm=(a,t)=>`<span class="lm"><span>lim</span><small>x → ${a}</small></span> ${t}`,fr=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const D=[
+{w:[-6,7,-8,11],r:[lm('−∞','f(x) = −∞'),lm('+∞','f(x) = +∞'),lm('1⁻','f(x) = −∞')+' et '+lm('1⁺','f(x) = +∞')+' : la droite x = 1 est asymptote verticale',"La droite y = x + 2 est asymptote oblique en −∞ et en +∞","f(0) = −2"],
+T:[[-1,-1],[2,5]],A:[[1,-8,1,11,"x = 1"],[-6,-4,7,9,"y = x + 2"]],M:[[-1,-1],[0,-2],[2,5]],F:[[-6,.999,x=>x+2+4/(x-1)],[1.001,7,x=>x+2+1/(x-1)]]},
+{w:[-6,7,-6,8],r:[lm('−∞','f(x) = 2')+' : la droite y = 2 est asymptote horizontale',lm('0⁻','f(x) = +∞')+' et '+lm('0⁺','f(x) = +∞')+' : la droite x = 0 est asymptote verticale',lm('+∞','f(x) = −∞'),lm('+∞',fr('f(x)','x')+' = −∞')+' : branche parabolique de direction (Oy)',"I(2 ; 2) point d’inflexion, f(5) = 0"],
+T:[[1,1],[3,3]],A:[[-6,2,7,2,"y = 2"],[0,-6,0,8,"x = 0"]],M:[[1,1],[2,2,"I"],[3,3],[5,0]],F:[[-6,-.001,x=>2-1/x],[.001,7,x=>x<1?1+(1/x-1)**2:x<3?2+1.5*(x-2)-.5*(x-2)**3:3-.75*(x-3)**2]]},
+{w:[-4,8,-2,11],r:["Df = [−2 ; +∞[",lm('−2⁺',fr('f(x) − f(−2)','x + 2')+' = +∞')+' : demi-tangente verticale dirigée vers le haut',lm('+∞','f(x) = +∞'),lm('+∞',fr('f(x)','x')+' = 2'),lm('+∞','(f(x) − 2x) = −∞')+' : branche parabolique de direction la droite y = 2x',"f(0) = 1"],
+T:[[-1,2],[1,0]],H:[-2,1],A:[[-1,-2,5.5,11,"direction y = 2x"]],M:[[-2,1],[-1,2],[0,1],[1,0]],F:[[-2,8,x=>x<-1?1+Q(1-(x+1)**2):x<1?1-S(P*x/2):2*(x-1)-2*L(x)]]},
+{w:[-7,8,-5,7],r:[lm('−∞','f(x) = +∞'),lm('−∞',fr('f(x)','x')+' = 0')+' : branche parabolique de direction (Ox)',lm('−1⁻','f(x) = −∞')+' : la droite x = −1 est asymptote verticale',lm('+∞','(f(x) − (x − 3)) = 0')+' : la droite y = x − 3 est asymptote oblique',lm('+∞','f(x) = +∞'),"f(−2) = 0 et f(1) = 3 ; f n’est pas définie sur [−1 ; 1["],
+T:[[2,0]],A:[[-1,-5,-1,7,"x = −1"],[-2,-5,8,5,"y = x − 3"]],M:[[-2,0],[1,3],[2,0]],F:[[-7,-1.001,x=>L(-x-1)],[1,8,x=>x<2?3*(x-2)**2:x-3+E(2-x)]]}];
+const names=["Résultats","Tangentes et demi-tangentes","Asymptotes et directions","La courbe"];
+function draw(svg,d,k,anim,id){const[a,b,c,e]=d.w,Y=y=>-y,an=(n,x)=>anim&&n==k?x:'';
+const line=(x,y,u,v,col,w=.05,x2='')=>`<line x1="${x}" y1="${-y}" x2="${u}" y2="${-v}" stroke="var(--${col})" stroke-width="${w}" ${x2}/>`;
+let h=`<defs><clipPath id="${id}"><rect x="${a}" y="${-e}" width="${b-a}" height="${e-c}"/></clipPath><marker id="m${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--ink)"/></marker><marker id="t${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" style="fill:var(--t)"/></marker></defs><g clip-path="url(#${id})">`;
+for(let x=a;x<=b;x++)h+=line(x,c,x,e,'grid',.025);for(let y=c;y<=e;y++)h+=line(a,y,b,y,'grid',.025);
+const ar=`marker-end="url(#m${id})"`;h+=line(a,0,b,0,'ink',.04,ar)+line(0,c,0,e,'ink',.04,ar)+`<text x="-.45" y=".55">O</text><text x=".9" y=".55">1</text><text x="-.4" y="-.85">1</text>`+line(1,-.12,1,.12,'ink')+line(-.12,1,.12,1,'ink');
+if(k>=1){h+=`<g class="${an(1,'f')}">`;const at=`marker-end="url(#t${id})"`,both=at+` marker-start="url(#t${id})"`;
+d.T.forEach(([x,y])=>h+=line(x-.9,y,x+.9,y,'t',.09,both));if(d.H)h+=line(d.H[0],d.H[1],d.H[0],d.H[1]+1.5,'t',.09,at);h+='</g>'}
+if(k>=2){h+=`<g class="${an(2,'f')}">`;d.A.forEach(([x,y,u,v,t])=>{const q=x==u?.55:.82,px=x+(u-x)*q,py=y+(v-y)*q;h+=line(x,y,u,v,'a',.07,'stroke-dasharray=".3 .2"')+`<text x="${Math.min(px+.15,b-3)}" y="${-py-.25}" style="fill:var(--ink)">${t}</text>`});h+='</g>'}
+if(k>=3){d.F.forEach(([s,t,f])=>{let p='';for(let i=0;i<=600;i++){const x=s+(t-s)*i/600,y=Math.max(c-4,Math.min(e+4,f(x)));p+=(i?'L':'M')+x.toFixed(3)+' '+(-y).toFixed(3)}h+=`<path d="${p}" pathLength="1" class="${an(3,'d')}" fill="none" stroke="var(--c)" stroke-width=".1"/>`});
+d.M.forEach(([x,y,t])=>h+=`<circle cx="${x}" cy="${-y}" r=".13" fill="var(--ink)"/>`+(t?`<text x="${x+.2}" y="${-y-.2}">${t}</text>`:''))}
+svg.setAttribute('viewBox',`${a} ${-e} ${b-a} ${e-c}`);const cx=(a+b)/2,cy=-(c+e)/2;svg.innerHTML=h+`</g><text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle" transform="rotate(-35 ${cx} ${cy})" style="font-size:${(b-a)/8}px;font-weight:700;fill:#000;opacity:.18;pointer-events:none">Karim Otmane</text>`}
+let i=0,k=0,timer;
+function show(n){k=n;draw(g,D[i],k,true,'main');s.textContent=`2) Construction · étape ${k+1}/4 : ${names[k]}`;[...b.children].forEach((x,j)=>x.className=j==k?'on':'')}
+function play(){clearInterval(timer);show(0);timer=setInterval(()=>{show(k+1);if(k==3)clearInterval(timer)},2000)}
+function load(){const m=location.hash.match(/^#courbe-([1-4])$/);i=m?m[1]-1:0;
+n.innerHTML=D.map((_,j)=>`<a href="#courbe-${j+1}" class="${j==i?'on':''}">Courbe ${j+1}</a>`).join('');
+r.innerHTML=D[i].r.map(x=>`<li>${x}</li>`).join('');
+all.innerHTML='<h2>3) Chaque étape dans un repère</h2>'+[1,2,3].map(j=>`<h2>${names[j]}</h2><svg id="v${j}"></svg>`).join('');
+[1,2,3].forEach(j=>draw(document.getElementById('v'+j),D[i],j,false,'c'+j));play()}
+const g=document.getElementById('g'),s=document.getElementById('s'),b=document.getElementById('b'),n=document.getElementById('n'),r=document.getElementById('r'),all=document.getElementById('all');
+b.innerHTML=names.map((_,j)=>`<button>${j+1}</button>`).join('')+'<button>▶ Rejouer</button>';
+[...b.children].forEach((x,j)=>x.onclick=()=>{if(j==4)return play();clearInterval(timer);show(j)});
+onhashchange=load;load();
+</script></body></html>
